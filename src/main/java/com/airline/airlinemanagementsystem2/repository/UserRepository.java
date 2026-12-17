@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User,Long> {
 
     public List<User> findByDeletedIsFalse();
-    public Optional<User> findByIdAndDeletedIsFalse(int id);
+    public Optional<User> findByIdAndDeletedIsFalse(long id);
     Optional<User> findByEmailAndDeletedIsFalse(String email);
 
 }

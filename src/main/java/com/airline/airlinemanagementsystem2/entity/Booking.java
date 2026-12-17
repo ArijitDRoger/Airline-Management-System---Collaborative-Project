@@ -19,7 +19,10 @@ public class Booking {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "booking_id")
-    private Long id;
+    private long id;
+
+    @OneToOne
+    private Flight flight;
 
     @Column(unique = true, nullable = false)
     private String pnr;

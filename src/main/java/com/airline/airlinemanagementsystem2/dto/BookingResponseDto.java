@@ -14,7 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 public class BookingResponseDto {
-    private Long userId;
+    private long id;
     private String pnr;
     private LocalDateTime bookedAt;
     private BigDecimal totalAmount;

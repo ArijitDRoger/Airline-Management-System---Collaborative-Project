@@ -41,9 +41,9 @@ public class BookingService {
     }
 
     // create booking
-    public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto) {
+    public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto, long userId) {
 
-        Optional<User> user = userRepository.findById(bookingRequestDto.getUserId());
+        Optional<User> user = userRepository.findById(userId);
 
         if(user == null){
             return null;
@@ -55,8 +55,8 @@ public class BookingService {
         booking.setBookedAt(bookingRequestDto.getBookedAt());
         booking.setTotalAmount(bookingRequestDto.getTotalAmount());
         booking.setStatus("BOOKED");
-        booking.setTickets(bookingRequestDto.getTickets());
-        booking.setPayment(bookingRequestDto.getPayment());
+//        booking.setTickets(bookingRequestDto.getTickets());
+//        booking.setPayment(bookingRequestDto.getPayment());
         booking.setBookedAt(LocalDateTime.now());
 
 

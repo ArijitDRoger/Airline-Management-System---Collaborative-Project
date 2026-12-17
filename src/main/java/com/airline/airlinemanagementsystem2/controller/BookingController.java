@@ -26,10 +26,10 @@ public class BookingController {
     private BookingService bookingService;
 
     // create booking
-    @PostMapping("/create")
-    public ResponseEntity<Map<String,Object>> create(@RequestBody BookingRequestDto bookingRequestDto) {
+    @PostMapping("/create/user/{userId}")
+    public ResponseEntity<Map<String,Object>> create(@RequestBody BookingRequestDto bookingRequestDto, @PathVariable long userId) {
         try {
-            BookingResponseDto bookingResponseDto = bookingService.createBooking(bookingRequestDto);
+            BookingResponseDto bookingResponseDto = bookingService.createBooking(bookingRequestDto, userId);
 
             Map<String,Object> response = new HashMap<>();
             response.put("message","created!");
