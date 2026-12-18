@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
 //    Optional<Booking> findByBookingId(long id);
-    List<Booking> findByUserId(Long bookingId);
+    List<Booking> findByUserId(long bookingId);
 
     Booking findByUserIdAndId(long userId, long bookingId);
 
