@@ -83,7 +83,9 @@ public class PassengerService {
     }
 
     //Delete Passenger by ID (Soft)
-
+    public PassengerResponseDto deletePassenger(){
+        return null;
+    }
 
     //Delete Passenger by ID (Hard)
 }
