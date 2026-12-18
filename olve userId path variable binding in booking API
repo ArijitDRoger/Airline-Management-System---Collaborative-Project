@@ -1,0 +1,303 @@
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/controller/BookingController.java b/src/main/java/com/airline/airlinemanagementsystem2/controller/BookingController.java[m
+[1mindex bd43339..8321fa5 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/controller/BookingController.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/controller/BookingController.java[m
+[36m@@ -26,10 +26,10 @@[m [mpublic class BookingController {[m
+     private BookingService bookingService;[m
+ [m
+     // create booking[m
+[31m-    @PostMapping("/create")[m
+[31m-    public ResponseEntity<Map<String,Object>> create(@RequestBody BookingRequestDto bookingRequestDto) {[m
+[32m+[m[32m    @PostMapping("/create/user/{userId}")[m[41m[m
+[32m+[m[32m    public ResponseEntity<Map<String,Object>> create(@RequestBody BookingRequestDto bookingRequestDto, @PathVariable long userId) {[m[41m[m
+         try {[m
+[31m-            BookingResponseDto bookingResponseDto = bookingService.createBooking(bookingRequestDto);[m
+[32m+[m[32m            BookingResponseDto bookingResponseDto = bookingService.createBooking(bookingRequestDto, userId);[m[41m[m
+ [m
+             Map<String,Object> response = new HashMap<>();[m
+             response.put("message","created!");[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/controller/TicketController.java b/src/main/java/com/airline/airlinemanagementsystem2/controller/TicketController.java[m
+[1mindex ac17a00..17c76f4 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/controller/TicketController.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/controller/TicketController.java[m
+[36m@@ -1,4 +1,60 @@[m
+ package com.airline.airlinemanagementsystem2.controller;[m
+ [m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.dto.TicketDto;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.service.TicketService;[m[41m[m
+[32m+[m[32mimport org.springframework.beans.factory.annotation.Autowired;[m[41m[m
+[32m+[m[32mimport org.springframework.http.HttpStatus;[m[41m[m
+[32m+[m[32mimport org.springframework.http.ResponseEntity;[m[41m[m
+[32m+[m[32mimport org.springframework.web.bind.annotation.*;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport java.util.HashMap;[m[41m[m
+[32m+[m[32mimport java.util.Map;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m@RestController[m[41m[m
+[32m+[m[32m@CrossOrigin([m[41m[m
+[32m+[m[32m        origins = {"http://localhost:5173", "http://127.0.0.1:5173"},[m[41m[m
+[32m+[m[32m        methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT,[m[41m[m
+[32m+[m[32m                RequestMethod.PATCH, RequestMethod.DELETE, RequestMethod.OPTIONS}[m[41m[m
+[32m+[m[32m)[m[41m[m
+[32m+[m[32m@RequestMapping("/tickets")[m[41m[m
+ public class TicketController {[m
+[32m+[m[41m[m
+[32m+[m[32m    @Autowired[m[41m[m
+[32m+[m[32m    TicketService ticketService;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // create ticket[m[41m[m
+[32m+[m[32m    @PostMapping("/user/{userId}/booking/{bookingId}")[m[41m[m
+[32m+[m[32m    public ResponseEntity<Map<String,Object>> create(@RequestBody TicketDto ticketDto, @PathVariable long userId, @PathVariable long bookingId){[m[41m[m
+[32m+[m[32m        TicketDto td = ticketService.createTicket(ticketDto, userId, bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Map<String, Object> response = new HashMap<>();[m[41m[m
+[32m+[m[32m        response.put("message","Ticket Generated!");[m[41m[m
+[32m+[m[32m        response.put("ticket details",td);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return ResponseEntity.status(HttpStatus.CREATED).body(response);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // get ticket[m[41m[m
+[32m+[m[32m    @GetMapping("/user/{userId}/booking/{bookingId}")[m[41m[m
+[32m+[m[32m    public TicketDto viewTicket(@PathVariable long userId, @PathVariable long bookingId){[m[41m[m
+[32m+[m[32m        TicketDto ticketDto = ticketService.viewTicket(userId, bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return ticketDto;[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    @PutMapping("/user/{userId}/booking/{bookingId}")[m[41m[m
+[32m+[m[32m    public ResponseEntity<Map<String,Object>> updateTicket(@RequestBody TicketDto ticketDto, @PathVariable long userId, @PathVariable long bookingId){[m[41m[m
+[32m+[m[32m        TicketDto ticketDto1 = ticketService.updateTicket(ticketDto,userId,bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Map<String,Object> response = new HashMap<>();[m[41m[m
+[32m+[m[32m        response.put("message","ticket updated!");[m[41m[m
+[32m+[m[32m        response.put("ticket",ticketDto);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return ResponseEntity.status(HttpStatus.OK).body(response);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    @PatchMapping("/user/{userId}/booking/{bookingId}")[m[41m[m
+[32m+[m[32m    public String deleteTicket(long userId, long bookingId){[m[41m[m
+[32m+[m[32m        return ticketService.deleteTicket(userId,bookingId);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+ }[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingRequestDto.java b/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingRequestDto.java[m
+[1mindex 387d68c..7a69940 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingRequestDto.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingRequestDto.java[m
+[36m@@ -14,7 +14,7 @@[m [mimport java.util.List;[m
+ @Getter[m
+ @Setter[m
+ public class BookingRequestDto {[m
+[31m-    private Long userId;[m
+[32m+[m[32m    private long id;[m[41m[m
+     private String pnr;[m
+     private LocalDateTime bookedAt;[m
+     private BigDecimal totalAmount;[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingResponseDto.java b/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingResponseDto.java[m
+[1mindex 487d0e5..355b506 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingResponseDto.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/dto/BookingResponseDto.java[m
+[36m@@ -14,7 +14,7 @@[m [mimport java.util.List;[m
+ @Getter[m
+ @Setter[m
+ public class BookingResponseDto {[m
+[31m-    private Long userId;[m
+[32m+[m[32m    private long id;[m[41m[m
+     private String pnr;[m
+     private LocalDateTime bookedAt;[m
+     private BigDecimal totalAmount;[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/dto/TicketDto.java b/src/main/java/com/airline/airlinemanagementsystem2/dto/TicketDto.java[m
+[1mindex 741ef23..bc151fc 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/dto/TicketDto.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/dto/TicketDto.java[m
+[36m@@ -1,4 +1,14 @@[m
+ package com.airline.airlinemanagementsystem2.dto;[m
+ [m
+[32m+[m[32mimport lombok.Getter;[m[41m[m
+[32m+[m[32mimport lombok.Setter;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport java.math.BigDecimal;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m@Getter[m[41m[m
+[32m+[m[32m@Setter[m[41m[m
+ public class TicketDto {[m
+[32m+[m[32m    private Long id;[m[41m[m
+[32m+[m[32m    private BigDecimal fare;[m[41m[m
+[32m+[m[32m    private String status;[m[41m[m
+ }[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/entity/Booking.java b/src/main/java/com/airline/airlinemanagementsystem2/entity/Booking.java[m
+[1mindex 0e48689..0481be5 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/entity/Booking.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/entity/Booking.java[m
+[36m@@ -19,7 +19,10 @@[m [mpublic class Booking {[m
+     @Id[m
+     @GeneratedValue(strategy = GenerationType.IDENTITY)[m
+     @Column(name = "booking_id")[m
+[31m-    private Long id;[m
+[32m+[m[32m    private long id;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    @OneToOne[m[41m[m
+[32m+[m[32m    private Flight flight;[m[41m[m
+ [m
+     @Column(unique = true, nullable = false)[m
+     private String pnr;[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/repository/BookingRepository.java b/src/main/java/com/airline/airlinemanagementsystem2/repository/BookingRepository.java[m
+[1mindex 9b65740..acb095d 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/repository/BookingRepository.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/repository/BookingRepository.java[m
+[36m@@ -12,7 +12,7 @@[m [mimport java.util.Optional;[m
+ public interface BookingRepository extends JpaRepository<Booking, Long> {[m
+ [m
+ //    Optional<Booking> findByBookingId(long id);[m
+[31m-    List<Booking> findByUserId(Long bookingId);[m
+[32m+[m[32m    List<Booking> findByUserId(long bookingId);[m[41m[m
+ [m
+     Booking findByUserIdAndId(long userId, long bookingId);[m
+ [m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/repository/TicketRepository.java b/src/main/java/com/airline/airlinemanagementsystem2/repository/TicketRepository.java[m
+[1mindex de4e34c..6e116e6 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/repository/TicketRepository.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/repository/TicketRepository.java[m
+[36m@@ -14,4 +14,6 @@[m [mpublic interface TicketRepository extends JpaRepository<Ticket,Long> {[m
+ [m
+     @Query("select t.seat.id from Ticket t where t.flight.flightId = :flightId and t.status = 'BOOKED'")[m
+     List<Long> findTakenSeatIds(@Param("flightId") long flightId);[m
+[32m+[m[41m[m
+[32m+[m[32m    Ticket findTicketByBookingId(long bookingId);[m[41m[m
+ }[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/repository/UserRepository.java b/src/main/java/com/airline/airlinemanagementsystem2/repository/UserRepository.java[m
+[1mindex baffce2..d8ad524 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/repository/UserRepository.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/repository/UserRepository.java[m
+[36m@@ -12,7 +12,7 @@[m [mimport java.util.Optional;[m
+ public interface UserRepository extends JpaRepository<User,Long> {[m
+ [m
+     public List<User> findByDeletedIsFalse();[m
+[31m-    public Optional<User> findByIdAndDeletedIsFalse(int id);[m
+[32m+[m[32m    public Optional<User> findByIdAndDeletedIsFalse(long id);[m[41m[m
+     Optional<User> findByEmailAndDeletedIsFalse(String email);[m
+ [m
+ }[m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/service/BookingService.java b/src/main/java/com/airline/airlinemanagementsystem2/service/BookingService.java[m
+[1mindex fbf2ec8..44d4b88 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/service/BookingService.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/service/BookingService.java[m
+[36m@@ -41,9 +41,9 @@[m [mpublic class BookingService {[m
+     }[m
+ [m
+     // create booking[m
+[31m-    public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto) {[m
+[32m+[m[32m    public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto, long userId) {[m[41m[m
+ [m
+[31m-        Optional<User> user = userRepository.findById(bookingRequestDto.getUserId());[m
+[32m+[m[32m        Optional<User> user = userRepository.findById(userId);[m[41m[m
+ [m
+         if(user == null){[m
+             return null;[m
+[36m@@ -55,8 +55,8 @@[m [mpublic class BookingService {[m
+         booking.setBookedAt(bookingRequestDto.getBookedAt());[m
+         booking.setTotalAmount(bookingRequestDto.getTotalAmount());[m
+         booking.setStatus("BOOKED");[m
+[31m-        booking.setTickets(bookingRequestDto.getTickets());[m
+[31m-        booking.setPayment(bookingRequestDto.getPayment());[m
+[32m+[m[32m//        booking.setTickets(bookingRequestDto.getTickets());[m[41m[m
+[32m+[m[32m//        booking.setPayment(bookingRequestDto.getPayment());[m[41m[m
+         booking.setBookedAt(LocalDateTime.now());[m
+ [m
+ [m
+[1mdiff --git a/src/main/java/com/airline/airlinemanagementsystem2/service/TicketService.java b/src/main/java/com/airline/airlinemanagementsystem2/service/TicketService.java[m
+[1mindex 637ec90..aca04c0 100644[m
+[1m--- a/src/main/java/com/airline/airlinemanagementsystem2/service/TicketService.java[m
+[1m+++ b/src/main/java/com/airline/airlinemanagementsystem2/service/TicketService.java[m
+[36m@@ -1,4 +1,90 @@[m
+ package com.airline.airlinemanagementsystem2.service;[m
+ [m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.dto.TicketDto;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.dto.UserRequestDto;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.entity.Booking;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.entity.Ticket;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.entity.User;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.repository.BookingRepository;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.repository.TicketRepository;[m[41m[m
+[32m+[m[32mimport com.airline.airlinemanagementsystem2.repository.UserRepository;[m[41m[m
+[32m+[m[32mimport org.modelmapper.ModelMapper;[m[41m[m
+[32m+[m[32mimport org.springframework.beans.factory.annotation.Autowired;[m[41m[m
+[32m+[m[32mimport org.springframework.stereotype.Service;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport java.awt.print.Book;[m[41m[m
+[32m+[m[32mimport java.util.Optional;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m@Service[m[41m[m
+ public class TicketService {[m
+[32m+[m[41m[m
+[32m+[m[32m    @Autowired[m[41m[m
+[32m+[m[32m    TicketRepository ticketRepository;[m[41m[m
+[32m+[m[32m    @Autowired[m[41m[m
+[32m+[m[32m    BookingRepository bookingRepository;[m[41m[m
+[32m+[m[32m    @Autowired[m[41m[m
+[32m+[m[32m    UserRepository userRepository;[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    ModelMapper modelMapper = new ModelMapper();[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // create ticket[m[41m[m
+[32m+[m[32m    public TicketDto createTicket(TicketDto ticketDto, long userId, long bookingId){[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Optional<User> user = userRepository.findById(userId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Booking booking = bookingRepository.findByUserIdAndId(userId,bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Ticket ticket = new Ticket();[m[41m[m
+[32m+[m[32m        ticket.setFare(booking.getTotalAmount());[m[41m[m
+[32m+[m[32m        ticket.setStatus("CONFIRMED");[m[41m[m
+[32m+[m[32m        ticket.setBooking(booking);[m[41m[m
+[32m+[m[32m        ticket.setFlight(booking.getFlight());[m[41m[m
+[32m+[m[32m//        ticket.setAddons();[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        ticketRepository.save(ticket);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return modelMapper.map(ticket, TicketDto.class);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // get ticket[m[41m[m
+[32m+[m[32m    public TicketDto viewTicket(long userId, long bookingId){[m[41m[m
+[32m+[m[32m        Optional<User> user = userRepository.findById(userId);[m[41m[m
+[32m+[m[32m        Booking booking = bookingRepository.findByUserIdAndId(user.get().getId(),bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Ticket ticket = ticketRepository.findTicketByBookingId(booking.getId());[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return modelMapper.map(ticket,TicketDto.class);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // update ticket[m[41m[m
+[32m+[m[32m    public TicketDto updateTicket(TicketDto ticketDto, long userId, long bookingId){[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Optional<User> user = userRepository.findById(userId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Booking booking = bookingRepository.findByUserIdAndId(userId,bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Ticket ticket = new Ticket();[m[41m[m
+[32m+[m[32m        ticket.setFare(booking.getTotalAmount());[m[41m[m
+[32m+[m[32m        ticket.setStatus(ticketDto.getStatus());[m[41m[m
+[32m+[m[32m        ticket.setBooking(booking);[m[41m[m
+[32m+[m[32m        ticket.setFlight(booking.getFlight());[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        ticketRepository.save(ticket);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return modelMapper.map(ticket, TicketDto.class);[m[41m[m
+[32m+[m[32m    }[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m    // cancel ticket[m[41m[m
+[32m+[m[32m    public String deleteTicket(long userId, long bookingId){[m[41m[m
+[32m+[m[32m        Optional<User> user = userRepository.findById(userId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Booking booking = bookingRepository.findByUserIdAndId(userId,bookingId);[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        Ticket ticket = ticketRepository.findTicketByBookingId(booking.getId());[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        ticket.setStatus("CANCELLED");[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m        return "Ticket Cancelled!!";[m[41m[m
+[32m+[m[32m    }[m[41m[m
+ }[m
