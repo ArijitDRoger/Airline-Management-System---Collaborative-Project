@@ -41,10 +41,16 @@ public class PassengerService {
         return modelMapper.map(passenger,PassengerResponseDto.class);
     }
 
-    //Get all Passenger
-    public List<PassengerResponseDto> getAllPassenger(){
+    //Get Passenger By id
+    public PassengerResponseDto getPassengerById(long userId, long passengerId){
+        PassengerResponseDto passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+        return passenger;
+    }
 
-        List<Passenger> passengers = passengerRepository.findByDeletedIsFalse();
+    //Get all Passenger
+    public List<PassengerResponseDto> getAllPassenger(long userId){
+
+        List<Passenger> passengers = passengerRepository.findByUserIdAndDeletedIsFalse(userId);;
 
         List<PassengerResponseDto> passengerResponseDtos= new ArrayList<>();
 
@@ -66,7 +72,7 @@ public class PassengerService {
         PassengerResponseDto updatedPassenger ;
 
 
-        return updatedPassenger;
+        return null;
     }
 
     //Delete Passenger by ID (Soft)

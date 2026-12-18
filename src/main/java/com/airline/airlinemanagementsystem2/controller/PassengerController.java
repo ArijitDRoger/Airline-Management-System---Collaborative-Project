@@ -42,16 +42,42 @@ public class PassengerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responce);
     }
 
-    //Get all Passenger
-    @GetMapping("/getAll")
-    public List<PassengerResponseDto> getAllPassengers(){
+    //Get Passenger by Id
+    @GetMapping("/getPassengerById/{userId}/{passengerId}")
+    public PassengerResponseDto getPassenger(@PathVariable long userId, @PathVariable long passengerId){
+        PassengerResponseDto passenger = passengerService.getPassengerById(userId, passengerId);
 
-        List<PassengerResponseDto> passengers = passengerService.getAllPassenger();
+        return passenger;
+    }
+
+    //Get all Passenger
+    @GetMapping("/getAll/{userId}")
+    public List<PassengerResponseDto> getAllPassengers(@PathVariable long userId){
+
+        List<PassengerResponseDto> passengers = passengerService.getAllPassenger(userId);
 
         return passengers;
     }
 
     //Update Passenger
+    @PatchMapping("/update/{}")
+    public ResponseEntity<Map<String, Object>> updateFullName(){
+        PassengerResponseDto craetedPassenger = passengerService.createPasseneger(passengerRequestDto, userId);
+
+        if(craetedPassenger == null){
+            Map<String,Object> responce = new HashMap<>();
+            responce.put("messege", "Not Accept Null Value!");
+            responce.put("passenger", passengerRequestDto);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(responce);
+        }
+
+        Map<String,Object> responce = new HashMap<>();
+        responce.put("messege", "Passenger Added!");
+        responce.put("passenger", craetedPassenger);
+
+        return ResponseEntity.status(HttpStatus.).body(responce);
+    }
 
     //Delete Passenger
 }
