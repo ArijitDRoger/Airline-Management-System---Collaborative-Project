@@ -47,8 +47,8 @@ public class BookingController {
         return bookingService.getBookingsByUser(id);
     }
 
-    @PatchMapping("/{bookingId}/user/{userId}")
-    public ResponseEntity<Map<String,Object>> update(@PathVariable long bookingId, @PathVariable long userId, @RequestBody BookingRequestDto bookingRequestDto){
+    @PatchMapping("/{bookingId}/user")
+    public ResponseEntity<Map<String,Object>> update(@PathVariable long bookingId, @RequestParam long userId, @RequestBody BookingRequestDto bookingRequestDto){
         BookingResponseDto bookingResponseDto = bookingService.updateBooking(bookingId,userId,bookingRequestDto);
 
         Map<String,Object> response = new HashMap<>();
