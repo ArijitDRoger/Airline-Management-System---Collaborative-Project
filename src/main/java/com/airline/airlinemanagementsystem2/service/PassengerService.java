@@ -26,7 +26,7 @@ public class PassengerService {
     PassengerRepository passengerRepository;
 
     //Create Passenger
-    public PassengerResponseDto createPasseneger(PassengerRequestDto passengerRequestDto, long userId){
+    public PassengerResponseDto createPassenger(PassengerRequestDto passengerRequestDto, long userId){
 
         Passenger passenger = new Passenger();
         Optional<User> curUser = userRepository.findById(userId);
@@ -43,8 +43,9 @@ public class PassengerService {
 
     //Get Passenger By id
     public PassengerResponseDto getPassengerById(long userId, long passengerId){
-        PassengerResponseDto passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
-        return passenger;
+        Passenger passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+
+        return modelMapper.map(passenger, PassengerResponseDto.class);
     }
 
     //Get all Passenger
@@ -68,11 +69,17 @@ public class PassengerService {
     }
 
     //Update Passenger
-    public PassengerResponseDto updatePassenger(PassengerRequestDto updatePassenger, long userId){
-        PassengerResponseDto updatedPassenger ;
+    public PassengerResponseDto updatePassenger(PassengerRequestDto updatePassengerDto, long userId, long passengerId){
 
+        Passenger passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
 
-        return null;
+        if (updatePassengerDto.getFullName() != null) passenger.setFullName(updatePassengerDto.getFullName());
+        if (updatePassengerDto.getDateOfBirth() != null) passenger.setDateOfBirth(updatePassengerDto.getDateOfBirth());
+        if (updatePassengerDto.getPassportNo() != null) passenger.setPassportNo(updatePassengerDto.getPassportNo());
+
+        passengerRepository.save(passenger);
+
+        return modelMapper.map(passenger,PassengerResponseDto.class);
     }
 
     //Delete Passenger by ID (Soft)
