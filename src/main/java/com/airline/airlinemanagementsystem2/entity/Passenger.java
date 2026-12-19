@@ -29,5 +29,5 @@ public class Passenger {
     @JoinColumn(name = "user_id")
     private User user;
 
-    private boolean deleted;
+    private boolean deleted=false;
 }

@@ -21,7 +21,8 @@ public class Booking {
     @Column(name = "booking_id")
     private long id;
 
-    @OneToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "flight_id")
     private Flight flight;
 
     @Column(unique = true, nullable = false)
