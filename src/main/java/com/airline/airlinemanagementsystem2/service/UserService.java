@@ -59,9 +59,7 @@ public class UserService {
 
         userRepository.save(convertedUser);
 
-        UserResponseDto userResponse = mapUserToResponse(convertedUser);
-
-        return userResponse;
+        return mapUserToResponse(convertedUser);
     }
 
     // get all user
@@ -132,7 +130,7 @@ public class UserService {
         }
 
         Optional<User> user = userRepository.findById(id);
-        if(user == null){
+        if(user.isEmpty()){
             return "User is not present!";
         }
 
@@ -147,7 +145,7 @@ public class UserService {
         }
 
         Optional<User> user = userRepository.findByIdAndDeletedIsFalse(id);
-        if(user == null){
+        if(user.isEmpty()){
             return "User is not present!";
         }
 
