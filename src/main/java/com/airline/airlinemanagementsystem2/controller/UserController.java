@@ -1,10 +1,11 @@
 package com.airline.airlinemanagementsystem2.controller;
 
 import com.airline.airlinemanagementsystem2.dto.LoginRequestDto;
+import com.airline.airlinemanagementsystem2.dto.UpdateUserRequestDto;
 import com.airline.airlinemanagementsystem2.dto.UserRequestDto;
 import com.airline.airlinemanagementsystem2.dto.UserResponseDto;
 import com.airline.airlinemanagementsystem2.service.UserService;
-
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +40,7 @@ public class UserController {
 
     // create user
     @PostMapping("/create")
-    public ResponseEntity<Map<String,Object>> createUser(@RequestBody UserRequestDto user){
+    public ResponseEntity<Map<String,Object>> createUser(@Valid @RequestBody UserRequestDto user){
         UserResponseDto createdUser = userService.createUser(user);
 
         if(createdUser == null){
@@ -60,8 +61,7 @@ public class UserController {
     // get all user
     @GetMapping("getAll")
     public List<UserResponseDto> getAllUser(){
-        List<UserResponseDto> users = userService.getAllUsers();
-        return users;
+        return userService.getAllUsers();
     }
 
     // get user by id
@@ -85,8 +85,8 @@ public class UserController {
     }
 
     // update user by id
-    @PutMapping("/update/{id}")
-    public ResponseEntity<Map<String,Object>> updateUser(@RequestBody UserRequestDto user, @PathVariable int id){
+    @PatchMapping("/update/{id}")
+    public ResponseEntity<Map<String,Object>> updateUser(@Valid @RequestBody UpdateUserRequestDto user, @PathVariable int id){
         UserResponseDto updatedUser = userService.updateUser(user, id);
 
         Map<String,Object> response = new HashMap<>();

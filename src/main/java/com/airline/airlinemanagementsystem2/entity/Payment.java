@@ -1,5 +1,6 @@
 package com.airline.airlinemanagementsystem2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,6 +27,7 @@ public abstract class Payment {
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
+    @JsonIgnore
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "booking_id", unique = true)
     private Booking booking;

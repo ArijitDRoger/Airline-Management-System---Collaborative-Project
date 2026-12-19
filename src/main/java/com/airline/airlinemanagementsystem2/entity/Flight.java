@@ -17,19 +17,24 @@ public class Flight {
     private String departureTime;
     private String arrivalTime;
     private double baseFare;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private FlightStatus flightStatus;
     private int version;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aircraft_id")
     private Aircraft aircraft;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "origin_code")
-    private Airport origin;
+    @ManyToOne
+    @JoinColumn(name = "airport_airport_code")
+    private Airport airport;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "destination_code")
-    private Airport destination;
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "origin_code")
+//    private Airport origin;
+//
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "destination_code")
+//    private Airport destination;
 
 }

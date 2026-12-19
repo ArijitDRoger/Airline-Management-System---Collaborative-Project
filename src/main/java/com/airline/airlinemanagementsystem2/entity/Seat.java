@@ -1,5 +1,6 @@
 package com.airline.airlinemanagementsystem2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,6 +25,7 @@ public class Seat {
     @Column(name = "is_available")
     private boolean isAvailable = true;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "aircraft_id")
     private Aircraft aircraft;

@@ -3,11 +3,10 @@ package com.airline.airlinemanagementsystem2.service;
 import com.airline.airlinemanagementsystem2.dto.TicketDto;
 import com.airline.airlinemanagementsystem2.dto.UserRequestDto;
 import com.airline.airlinemanagementsystem2.entity.Booking;
+import com.airline.airlinemanagementsystem2.entity.Seat;
 import com.airline.airlinemanagementsystem2.entity.Ticket;
 import com.airline.airlinemanagementsystem2.entity.User;
-import com.airline.airlinemanagementsystem2.repository.BookingRepository;
-import com.airline.airlinemanagementsystem2.repository.TicketRepository;
-import com.airline.airlinemanagementsystem2.repository.UserRepository;
+import com.airline.airlinemanagementsystem2.repository.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +23,10 @@ public class TicketService {
     BookingRepository bookingRepository;
     @Autowired
     UserRepository userRepository;
+    @Autowired
+    PassengerRepository passengerRepository;
+    @Autowired
+    SeatRepository seatRepository;
 
     ModelMapper modelMapper = new ModelMapper();
 
@@ -44,6 +47,23 @@ public class TicketService {
         ticketRepository.save(ticket);
 
         return modelMapper.map(ticket, TicketDto.class);
+    }
+
+
+    public Ticket createTicketFromBooking(long userId, long bookingId, long passengerId, long seatId){
+
+        Booking booking = bookingRepository.findByUserIdAndId(userId, bookingId);
+
+        Ticket ticket = new Ticket();
+        ticket.setFare(booking.getTotalAmount());
+        ticket.setStatus("CONFIRMED");
+        ticket.setBooking(booking);
+        ticket.setFlight(booking.getFlight());
+        ticket.setPassenger(passengerRepository.findById(passengerId).orElseThrow());
+        ticket.setSeat(seatRepository.findById(seatId).orElseThrow());
+
+        ticketRepository.save(ticket);
+        return ticket;
     }
 
     // get ticket
