@@ -14,4 +14,6 @@ public interface TicketRepository extends JpaRepository<Ticket,Long> {
 
     @Query("select t.seat.id from Ticket t where t.flight.flightId = :flightId and t.status = 'BOOKED'")
     List<Long> findTakenSeatIds(@Param("flightId") long flightId);
+
+    Ticket findTicketByBookingId(long bookingId);
 }
