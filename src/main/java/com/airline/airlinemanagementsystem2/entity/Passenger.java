@@ -16,7 +16,7 @@ public class Passenger {
     @Column(name = "passenger_id")
     private Long id;
 
-    @Column(name = "full_name")
+    @Column(name = "full_name", nullable = false)
     private String fullName;
 
     @Column(name = "date_of_birth")
