@@ -1,5 +1,8 @@
 package com.airline.airlinemanagementsystem2.dto;
 
+import com.airline.airlinemanagementsystem2.entity.Aircraft;
+import com.airline.airlinemanagementsystem2.entity.Airport;
+import com.airline.airlinemanagementsystem2.entity.FlightStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,9 +15,8 @@ public class FlightResponseDto {
     private String departureTime;
     private String arrivalTime;
     private double baseFare;
-    private String status;
+    private FlightStatus flightStatus;
 
-    private Long aircraftId;
-    private String originCode;
-    private String destinationCode;
+    private Aircraft aircraft;
+    private Airport airport;
 }

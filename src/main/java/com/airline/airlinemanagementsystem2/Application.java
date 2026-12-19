@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class Application {
 
     public static void main(String[] args) {
-        System.out.println("Main");
+        System.out.println("Main Enter");
         SpringApplication.run(Application.class, args);
     }
 

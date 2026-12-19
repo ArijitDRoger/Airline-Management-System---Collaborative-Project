@@ -1,5 +1,6 @@
 package com.airline.airlinemanagementsystem2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

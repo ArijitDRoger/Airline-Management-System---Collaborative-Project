@@ -27,9 +27,9 @@ public class FlightController {
     FlightService flightService;
 
     // Create Flight
-    @PostMapping("/create")
-    public ResponseEntity<Map<String,Object>> createUser(@RequestBody FlightRequestDto flightRequestDto){
-        FlightResponseDto createdFlight = flightService.createFlight(flightRequestDto);
+    @PostMapping("/create/{aircraftId}")
+    public ResponseEntity<Map<String,Object>> createUser(@RequestBody FlightRequestDto flightRequestDto,@PathVariable long aircraftId){
+        FlightResponseDto createdFlight = flightService.createFlight(flightRequestDto,aircraftId);
 
         if(createdFlight == null){
             Map<String,Object> response = new HashMap<>();
