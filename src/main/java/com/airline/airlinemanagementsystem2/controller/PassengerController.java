@@ -21,7 +21,7 @@ public class PassengerController {
     PassengerService passengerService;
 
     //Creat Passenger
-    @PostMapping("/passengers/{userId}")
+    @PostMapping("/{userId}")
     public ResponseEntity<Map<String, Object>> createPassenger(@RequestBody PassengerRequestDto passengerRequestDto, @PathVariable long userId){
 
         PassengerResponseDto createdPassenger = passengerService.createPassenger(passengerRequestDto, userId);
@@ -56,10 +56,10 @@ public class PassengerController {
     }
 
     //Update Passenger
-    @PatchMapping("/update/{}")
+    @PatchMapping("/update/{userId}/{passengerId}")
     public ResponseEntity<Map<String, Object>> updateFullName(PassengerRequestDto passengerRequestDto,
-                                                              long userId,
-                                                              long passengerId){
+                                                              @PathVariable long userId,
+                                                              @PathVariable long passengerId){
         PassengerResponseDto updatePassenger = passengerService.updatePassenger(passengerRequestDto,
                 userId,
                 passengerId);
@@ -69,15 +69,27 @@ public class PassengerController {
             response.put("message", "Update Terminated!");
             response.put("passenger", passengerRequestDto);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            return ResponseEntity.status(HttpStatus.OK).body(response);
         }
 
         Map<String,Object> response = new HashMap<>();
         response.put("message", "Passenger Updated!");
         response.put("passenger", updatePassenger);
 
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    //Delete Passenger
+    //Delete Passenger(Soft)
+    @PatchMapping("/delete-soft/{userId}/{passengerId}")
+    public ResponseEntity<String> deletePassengerSoft(@PathVariable long userId,@PathVariable long passengerId){
+        String message = passengerService.deletePassengerSoft(userId, passengerId);
+        return ResponseEntity.status(HttpStatus.OK).body(message);
+    }
+
+    //Delete Passenger(Hard)
+    @DeleteMapping("/delete/{userId}/{passengerId}")
+    public ResponseEntity<String> deletePassenger(@PathVariable long userId, @PathVariable long passengerId){
+        String message = passengerService.deletePassenger(userId, passengerId);
+        return ResponseEntity.status(HttpStatus.OK).body(message);
+    }
 }
