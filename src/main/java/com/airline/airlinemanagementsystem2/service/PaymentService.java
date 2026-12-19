@@ -51,20 +51,15 @@ public class PaymentService {
         return modelMapper.map(upiPayment,UpiPaymentResponseDto.class);
     }
 
-    public UpiPayment createPaymentFromBooking(Booking booking){
-        Scanner sc = new Scanner(System.in);
-
+    public UpiPayment createPaymentFromBooking(Booking booking, String upiId) {
         UpiPayment upiPayment = new UpiPayment();
-                upiPayment.setUpiId(sc.next());
-                upiPayment.setAmount(booking.getTotalAmount());
-                upiPayment.setStatus(booking.getStatus());
-                upiPayment.setPaidAt(LocalDateTime.now());
-                upiPayment.setBooking(booking);
+        upiPayment.setUpiId(upiId);
+        upiPayment.setAmount(booking.getTotalAmount());
+        upiPayment.setStatus("SUCCESS");            // see note below
+        upiPayment.setPaidAt(LocalDateTime.now());
+        upiPayment.setBooking(booking);
 
-
-        paymentRepository.save(upiPayment);
-
-        return upiPayment;
+        return paymentRepository.save(upiPayment);
     }
 
 }

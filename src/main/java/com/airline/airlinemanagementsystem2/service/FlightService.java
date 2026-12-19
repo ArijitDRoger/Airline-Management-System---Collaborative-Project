@@ -3,6 +3,7 @@ package com.airline.airlinemanagementsystem2.service;
 import com.airline.airlinemanagementsystem2.dto.FlightRequestDto;
 import com.airline.airlinemanagementsystem2.dto.FlightResponseDto;
 import com.airline.airlinemanagementsystem2.entity.Flight;
+import com.airline.airlinemanagementsystem2.entity.FlightStatus;
 import com.airline.airlinemanagementsystem2.repository.AircraftRepository;
 import com.airline.airlinemanagementsystem2.repository.AirportRepository;
 import com.airline.airlinemanagementsystem2.repository.FlightRepository;
@@ -22,22 +23,21 @@ public class FlightService {
     @Autowired
     private AirportRepository airportRepository;
 
-    private Flight mapToEntity(FlightRequestDto flightRequestDto){
-        if (flightRequestDto.getOriginCode().equals(flightRequestDto.getDestinationCode())) {
-            throw new IllegalArgumentException("Origin and destination must be different");
-        }
+    private Flight mapToEntity(FlightRequestDto flightRequestDto, long aircraftId){
+
         Flight flight = new Flight();
         flight.setFlightNo(flightRequestDto.getFlightNo());
         flight.setDepartureTime(flightRequestDto.getDepartureTime());
         flight.setArrivalTime(flightRequestDto.getArrivalTime());
         flight.setBaseFare(flightRequestDto.getBaseFare());
-        flight.setStatus(flightRequestDto.getStatus());
-        flight.setAircraft(aircraftRepository.findById(flightRequestDto.getAircraftId())
-                .orElseThrow(() -> new IllegalArgumentException("Aircraft not found")));
-        flight.setOrigin(airportRepository.findById(flightRequestDto.getOriginCode())
-                .orElseThrow(() -> new IllegalArgumentException("Origin airport not found")));
-        flight.setDestination(airportRepository.findById(flightRequestDto.getDestinationCode())
-                .orElseThrow(() -> new IllegalArgumentException("Destination airport not found")));
+        flight.setFlightStatus(flightRequestDto.getFlightStatus());
+        flight.setAircraft(aircraftRepository.findById(aircraftId).orElseThrow(()->new IllegalArgumentException("Aircraft not found"))) ;
+        flight.setAirport(flightRequestDto.getAirport());
+
+//        flight.setOrigin(airportRepository.findById(flightRequestDto.get)
+//                .orElseThrow(() -> new IllegalArgumentException("Origin airport not found")));
+//        flight.setDestination(airportRepository.findById(flightRequestDto.getDestinationCode())
+//                .orElseThrow(() -> new IllegalArgumentException("Destination airport not found")));
 
         return flight;
     }
@@ -48,14 +48,15 @@ public class FlightService {
         flightResponseDto.setDepartureTime(flight.getDepartureTime());
         flightResponseDto.setArrivalTime(flight.getArrivalTime());
         flightResponseDto.setBaseFare(flight.getBaseFare());
-        flightResponseDto.setStatus(flight.getStatus());
+        flightResponseDto.setFlightStatus(flight.getFlightStatus());
+        flightResponseDto.setAircraft(flight.getAircraft());
 
         return flightResponseDto;
     }
 
     // create flight
-    public FlightResponseDto createFlight(FlightRequestDto flightRequestDto){
-        Flight flight = mapToEntity(flightRequestDto);
+    public FlightResponseDto createFlight(FlightRequestDto flightRequestDto, long aircraftId){
+        Flight flight = mapToEntity(flightRequestDto, aircraftId);
 
         flightRepository.save(flight);
 

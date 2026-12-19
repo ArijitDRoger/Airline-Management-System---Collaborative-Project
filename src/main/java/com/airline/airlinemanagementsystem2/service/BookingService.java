@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Scanner;
 
 @Service
 public class BookingService {
@@ -50,30 +51,31 @@ public class BookingService {
     // create booking
     public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto, long userId) {
 
-        Optional<User> user = userRepository.findById(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
 
-        if(user == null){
-            return null;
-        }
+        Flight flight = flightRepository.findById(bookingRequestDto.getFlightId())
+                .orElseThrow(() -> new RuntimeException("Flight not found: " + bookingRequestDto.getFlightId()));
 
         Booking booking = new Booking();
-        booking.setUser(user.get());
+        booking.setUser(user);
+        booking.setFlight(flight);                       // set BEFORE the first save
         booking.setPnr(bookingRequestDto.getPnr());
-        booking.setBookedAt(bookingRequestDto.getBookedAt());
         booking.setTotalAmount(bookingRequestDto.getTotalAmount());
         booking.setStatus("BOOKED");
-
-        // payment generation
-        Payment payment = paymentService.createPaymentFromBooking(booking);
-        booking.setPayment(payment);
-
         booking.setBookedAt(LocalDateTime.now());
 
-        // tivket generation
-        List<Ticket> tickets = new ArrayList<>();
-        Ticket ticket = ticketService.createTicketFromBooking(userId, booking.getId());
-        tickets.add(ticket);
-        booking.setTickets(tickets);
+        booking = bookingRepository.save(booking);
+
+        // payment generation
+        Payment payment = paymentService.createPaymentFromBooking(booking, bookingRequestDto.getUpiId());
+        booking.setPayment(payment);
+
+        // ticket generation
+        Ticket ticket = ticketService.createTicketFromBooking(
+                userId, booking.getId(),
+                bookingRequestDto.getPassengerId(), bookingRequestDto.getSeatId());
+        booking.setTickets(new ArrayList<>(List.of(ticket)));
 
         return mapToResponse(bookingRepository.save(booking));
     }

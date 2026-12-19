@@ -1,5 +1,6 @@
 package com.airline.airlinemanagementsystem2.dto;
 
+import com.airline.airlinemanagementsystem2.entity.Flight;
 import com.airline.airlinemanagementsystem2.entity.Payment;
 import com.airline.airlinemanagementsystem2.entity.Ticket;
 import com.airline.airlinemanagementsystem2.entity.User;
@@ -19,7 +20,12 @@ public class BookingRequestDto {
     private LocalDateTime bookedAt;
     private BigDecimal totalAmount;
     private String status;
+    private Flight flight;
     private User user;
     private List<Ticket> tickets = new ArrayList<>();
     private Payment payment;
+    private Long flightId;
+    private Long passengerId;
+    private Long seatId;
+    private String upiId;
 }

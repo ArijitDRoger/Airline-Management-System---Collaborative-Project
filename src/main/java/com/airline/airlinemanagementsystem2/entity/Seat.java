@@ -1,5 +1,6 @@
 package com.airline.airlinemanagementsystem2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +22,7 @@ public class Seat {
     @Column(name = "cabin_class")
     private String cabinClass;        // ECONOMY, BUSINESS
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "aircraft_id")
     private Aircraft aircraft;
