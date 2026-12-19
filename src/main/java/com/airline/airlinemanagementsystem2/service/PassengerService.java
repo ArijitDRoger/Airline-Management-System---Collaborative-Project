@@ -43,9 +43,9 @@ public class PassengerService {
 
     //Get Passenger By id
     public PassengerResponseDto getPassengerById(long userId, long passengerId){
-        Passenger passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+        Optional<Passenger> passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
 
-        return modelMapper.map(passenger, PassengerResponseDto.class);
+        return modelMapper.map(passenger.get(), PassengerResponseDto.class);
     }
 
     //Get all Passenger
@@ -71,21 +71,37 @@ public class PassengerService {
     //Update Passenger
     public PassengerResponseDto updatePassenger(PassengerRequestDto updatePassengerDto, long userId, long passengerId){
 
-        Passenger passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+        Optional<Passenger> passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
 
-        if (updatePassengerDto.getFullName() != null) passenger.setFullName(updatePassengerDto.getFullName());
-        if (updatePassengerDto.getDateOfBirth() != null) passenger.setDateOfBirth(updatePassengerDto.getDateOfBirth());
-        if (updatePassengerDto.getPassportNo() != null) passenger.setPassportNo(updatePassengerDto.getPassportNo());
+        if (updatePassengerDto.getFullName() != null) passenger.get().setFullName(updatePassengerDto.getFullName());
+        if (updatePassengerDto.getDateOfBirth() != null) passenger.get().setDateOfBirth(updatePassengerDto.getDateOfBirth());
+        if (updatePassengerDto.getPassportNo() != null) passenger.get().setPassportNo(updatePassengerDto.getPassportNo());
 
-        passengerRepository.save(passenger);
+        passengerRepository.save(passenger.get());
 
-        return modelMapper.map(passenger,PassengerResponseDto.class);
+        return modelMapper.map(passenger.get(), PassengerResponseDto.class);
     }
 
     //Delete Passenger by ID (Soft)
-    public PassengerResponseDto deletePassenger(){
-        return null;
+    public String deletePassengerSoft(long userId, long passengerId){
+        if(passengerId <= 0) return "<--Invalid Id-->";
+        Optional<Passenger> passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+        if (passenger.isEmpty()) return "<--Passenger Not Found-->";
+
+        passenger.get().setDeleted(true);
+        passengerRepository.save(passenger.get());
+
+        return "<--Deleted(Soft) Successfully-->";
     }
 
     //Delete Passenger by ID (Hard)
+    public String deletePassenger(long userId,long  passengerId){
+        if(passengerId <= 0) return "<--Invalid Id-->";
+        Optional<Passenger> passenger = passengerRepository.findByUserIdAndIdAndDeletedIsFalse(userId, passengerId);
+        if (passenger.isEmpty()) return "<--Passenger Not Found-->";
+
+        passengerRepository.delete(passenger.get());
+
+        return "<--Deleted Successfully-->";
+    }
 }

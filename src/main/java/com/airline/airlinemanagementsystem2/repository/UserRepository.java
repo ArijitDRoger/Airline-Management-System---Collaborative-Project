@@ -13,6 +13,6 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
     public List<User> findByDeletedIsFalse();
     public Optional<User> findByIdAndDeletedIsFalse(long id);
-    Optional<User> findByEmailAndDeletedIsFalse(String email);
+    public Optional<User> findByEmailAndDeletedIsFalse(String email);
 
 }

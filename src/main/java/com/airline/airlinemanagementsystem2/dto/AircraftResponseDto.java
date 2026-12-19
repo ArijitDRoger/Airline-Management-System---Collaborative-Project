@@ -13,5 +13,5 @@ public class AircraftResponseDto {
     private long aircraftId;
     private String registrationNo;
     private String model;
-    private List<Seat> seats = new ArrayList<>();
+    private int seatCount;
 }

@@ -60,9 +60,7 @@ public class FlightService {
 
         flightRepository.save(flight);
 
-        FlightResponseDto flightResponseDto = mapToResponse(flight);
-
-        return flightResponseDto;
+        return mapToResponse(flight);
     }
 
     // get all flights

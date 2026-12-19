@@ -10,8 +10,8 @@ import java.util.List;
 @Getter
 @Setter
 public class AircraftRequestDto {
-    private long aircraftId;
     private String registrationNo;
     private String model;
-    private List<Seat> seats = new ArrayList<>();
+    private int rows;
+    private int cols;
 }

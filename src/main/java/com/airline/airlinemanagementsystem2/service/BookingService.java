@@ -90,9 +90,7 @@ public class BookingService {
         long userId = user.get().getId();
 
 
-        List<Booking> bookings = bookingRepository.findByUserId(userId);
-
-        return bookings;
+        return bookingRepository.findByUserId(userId);
     }
 
     // update booking

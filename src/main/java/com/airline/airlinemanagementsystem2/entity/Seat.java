@@ -22,6 +22,9 @@ public class Seat {
     @Column(name = "cabin_class")
     private String cabinClass;        // ECONOMY, BUSINESS
 
+    @Column(name = "is_available")
+    private boolean isAvailable = true;
+
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "aircraft_id")
