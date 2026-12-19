@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Scanner;
 
 @Service
 public class PaymentService {
@@ -48,6 +49,17 @@ public class PaymentService {
         paymentRepository.save(upiPayment);
 
         return modelMapper.map(upiPayment,UpiPaymentResponseDto.class);
+    }
+
+    public UpiPayment createPaymentFromBooking(Booking booking, String upiId) {
+        UpiPayment upiPayment = new UpiPayment();
+        upiPayment.setUpiId(upiId);
+        upiPayment.setAmount(booking.getTotalAmount());
+        upiPayment.setStatus("SUCCESS");            // see note below
+        upiPayment.setPaidAt(LocalDateTime.now());
+        upiPayment.setBooking(booking);
+
+        return paymentRepository.save(upiPayment);
     }
 
 }

@@ -1,10 +1,10 @@
 package com.airline.airlinemanagementsystem2.service;
 
+import com.airline.airlinemanagementsystem2.controller.PaymentController;
 import com.airline.airlinemanagementsystem2.dto.BookingRequestDto;
 import com.airline.airlinemanagementsystem2.dto.BookingResponseDto;
-import com.airline.airlinemanagementsystem2.entity.Booking;
-import com.airline.airlinemanagementsystem2.entity.Flight;
-import com.airline.airlinemanagementsystem2.entity.User;
+import com.airline.airlinemanagementsystem2.dto.TicketDto;
+import com.airline.airlinemanagementsystem2.entity.*;
 import com.airline.airlinemanagementsystem2.repository.BookingRepository;
 import com.airline.airlinemanagementsystem2.repository.FlightRepository;
 import com.airline.airlinemanagementsystem2.repository.UserRepository;
@@ -12,8 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Scanner;
 
 @Service
 public class BookingService {
@@ -26,6 +28,12 @@ public class BookingService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TicketService ticketService;
+
+    @Autowired
+    private PaymentService paymentService;
 
     private BookingResponseDto mapToResponse(Booking booking) {
         BookingResponseDto bookingResponseDto = new BookingResponseDto();
@@ -43,22 +51,31 @@ public class BookingService {
     // create booking
     public BookingResponseDto createBooking(BookingRequestDto bookingRequestDto, long userId) {
 
-        Optional<User> user = userRepository.findById(userId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
 
-        if(user == null){
-            return null;
-        }
+        Flight flight = flightRepository.findById(bookingRequestDto.getFlightId())
+                .orElseThrow(() -> new RuntimeException("Flight not found: " + bookingRequestDto.getFlightId()));
 
         Booking booking = new Booking();
-        booking.setUser(user.get());
+        booking.setUser(user);
+        booking.setFlight(flight);                       // set BEFORE the first save
         booking.setPnr(bookingRequestDto.getPnr());
-        booking.setBookedAt(bookingRequestDto.getBookedAt());
         booking.setTotalAmount(bookingRequestDto.getTotalAmount());
         booking.setStatus("BOOKED");
-//        booking.setTickets(bookingRequestDto.getTickets());
-//        booking.setPayment(bookingRequestDto.getPayment());
         booking.setBookedAt(LocalDateTime.now());
 
+        booking = bookingRepository.save(booking);
+
+        // payment generation
+        Payment payment = paymentService.createPaymentFromBooking(booking, bookingRequestDto.getUpiId());
+        booking.setPayment(payment);
+
+        // ticket generation
+        Ticket ticket = ticketService.createTicketFromBooking(
+                userId, booking.getId(),
+                bookingRequestDto.getPassengerId(), bookingRequestDto.getSeatId());
+        booking.setTickets(new ArrayList<>(List.of(ticket)));
 
         return mapToResponse(bookingRepository.save(booking));
     }
