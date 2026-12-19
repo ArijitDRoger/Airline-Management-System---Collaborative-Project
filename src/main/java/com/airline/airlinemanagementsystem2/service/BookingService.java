@@ -1,10 +1,10 @@
 package com.airline.airlinemanagementsystem2.service;
 
+import com.airline.airlinemanagementsystem2.controller.PaymentController;
 import com.airline.airlinemanagementsystem2.dto.BookingRequestDto;
 import com.airline.airlinemanagementsystem2.dto.BookingResponseDto;
-import com.airline.airlinemanagementsystem2.entity.Booking;
-import com.airline.airlinemanagementsystem2.entity.Flight;
-import com.airline.airlinemanagementsystem2.entity.User;
+import com.airline.airlinemanagementsystem2.dto.TicketDto;
+import com.airline.airlinemanagementsystem2.entity.*;
 import com.airline.airlinemanagementsystem2.repository.BookingRepository;
 import com.airline.airlinemanagementsystem2.repository.FlightRepository;
 import com.airline.airlinemanagementsystem2.repository.UserRepository;
@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,12 @@ public class BookingService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TicketService ticketService;
+
+    @Autowired
+    private PaymentService paymentService;
 
     private BookingResponseDto mapToResponse(Booking booking) {
         BookingResponseDto bookingResponseDto = new BookingResponseDto();
@@ -55,10 +62,18 @@ public class BookingService {
         booking.setBookedAt(bookingRequestDto.getBookedAt());
         booking.setTotalAmount(bookingRequestDto.getTotalAmount());
         booking.setStatus("BOOKED");
-//        booking.setTickets(bookingRequestDto.getTickets());
-//        booking.setPayment(bookingRequestDto.getPayment());
+
+        // payment generation
+        Payment payment = paymentService.createPaymentFromBooking(booking);
+        booking.setPayment(payment);
+
         booking.setBookedAt(LocalDateTime.now());
 
+        // tivket generation
+        List<Ticket> tickets = new ArrayList<>();
+        Ticket ticket = ticketService.createTicketFromBooking(userId, booking.getId());
+        tickets.add(ticket);
+        booking.setTickets(tickets);
 
         return mapToResponse(bookingRepository.save(booking));
     }

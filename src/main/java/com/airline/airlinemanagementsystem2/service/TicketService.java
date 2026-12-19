@@ -46,6 +46,24 @@ public class TicketService {
         return modelMapper.map(ticket, TicketDto.class);
     }
 
+    public Ticket createTicketFromBooking(long userId, long bookingId){
+
+        Optional<User> user = userRepository.findById(userId);
+
+        Booking booking = bookingRepository.findByUserIdAndId(userId,bookingId);
+
+        Ticket ticket = new Ticket();
+        ticket.setFare(booking.getTotalAmount());
+        ticket.setStatus("CONFIRMED");
+        ticket.setBooking(booking);
+        ticket.setFlight(booking.getFlight());
+//        ticket.setAddons();
+
+        ticketRepository.save(ticket);
+
+        return ticket;
+    }
+
     // get ticket
     public TicketDto viewTicket(long userId, long bookingId){
         Optional<User> user = userRepository.findById(userId);
